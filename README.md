@@ -23,6 +23,7 @@ of the project and is announced in the changelog of [Alta OS](https://github.com
 | [spec/alta-attestation-0.1.md](spec/alta-attestation-0.1.md) | `alta.attestation/0.1`, who signed which files of a chart, the index signature, the risk level |
 | [spec/alta-runtime-0.1.md](spec/alta-runtime-0.1.md) | `alta.runtime/0.1`, the manifest of a runtime adapter: its verbs, capabilities, degradation |
 | [schemas/](schemas/) | the JSON Schemas of these formats |
+| [conformance/](conformance/) | the conformance charts of `alta.runtime/0.1` and the results a runtime must give on them |
 
 The specifications name the code that implements them (`core/charts/`, `core/runtimes/`, ...): those paths are in
 [Alta OS](https://github.com/altasystem-ai/alta), the reference implementation. A link to a page that is not part of the standard points
@@ -31,10 +32,11 @@ there too.
 ### Runtime conformance
 
 `alta.runtime/0.1` comes with three conformance charts (`hello`, `clock`, `drill`) and the results a runtime must
-give on each: the capabilities it computes and the state that follows (ok, degraded or blocked). They are run with
-`alta runtime test <id>` against an adapter, with fakes, and need the Alta OS repository (its dispatcher and adapters),
-so they are not copied here: see [runtimes/conformance/](https://github.com/altasystem-ai/alta/tree/main/runtimes/conformance) and section 11
-of [the runtime specification](spec/alta-runtime-0.1.md).
+give on each: the capabilities it computes and the state that follows (ok, degraded or blocked). They are in
+[conformance/](conformance/), with the expected results in [conformance/expect.json](conformance/expect.json), under
+the same Apache-2.0 licence as the rest of this repository: copy them into an adapter's tests. They are run with
+`alta runtime test <id>` against an adapter, with fakes, which needs [Alta OS](https://github.com/altasystem-ai/alta) (its dispatcher); see
+section 11 of [the runtime specification](spec/alta-runtime-0.1.md).
 
 ## Links
 
