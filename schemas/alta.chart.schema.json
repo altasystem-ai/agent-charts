@@ -463,7 +463,14 @@
     "skills": {
       "type": "array",
       "items": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "title": {
+            "$ref": "#/$defs/text2",
+            "description": "Its name (absent: the name written in its SKILL.md), in English and French: { \"en\": …, \"fr\": … }."
+          }
+        },
+        "description": "A skill: { slug, path } or { ref, version, sha256 }, and an optional title."
       },
       "description": "Skills shipped with the chart ({ slug, path }) or pinned ({ ref, version, sha256 })."
     },
@@ -525,6 +532,36 @@
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]{1,31}$",
       "description": "A runtime chart only: the id of the runtime it installs (`alta runtime list`)."
+    },
+    "main": {
+      "type": "object",
+      "properties": {
+        "$comment": {
+          "type": "string",
+          "description": "A note for people; ignored and never shown."
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\$[a-z][a-z0-9-]{0,31}$"
+            },
+            {
+              "$ref": "#/$defs/text2"
+            }
+          ],
+          "description": "Its name: a reference \"$<id>\" to a text value, or a name in English and French."
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What its generated part `main` comes after, as a part's `requires`: ids of this chart's parts (the part that sets the main agent up), \"signin:<id>\", \"need:<id>\"."
+        }
+      },
+      "additionalProperties": false,
+      "description": "A system chart only: the runtime's own main agent, which the runtime already has; the chart never creates nor removes it."
     },
     "parts": {
       "type": "array",
@@ -650,6 +687,20 @@
         "required": [
           "package"
         ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "main"
+        ]
+      },
+      "then": {
+        "properties": {
+          "kind": {
+            "const": "system"
+          }
+        }
       }
     }
   ],
@@ -1252,6 +1303,10 @@
           "$ref": "#/$defs/text2",
           "description": "Its name, in English and French: { \"en\": …, \"fr\": … }."
         },
+        "summary": {
+          "$ref": "#/$defs/text2",
+          "description": "What it does, in one sentence, in English and French: { \"en\": …, \"fr\": … }."
+        },
         "emoji": {
           "type": "string",
           "maxLength": 8,
@@ -1818,10 +1873,10 @@
             "setup.brew",
             "setup.alta-os",
             "setup.machine",
-            "setup.claude-signin",
-            "setup.openai-signin",
+            "setup.fresh-start",
+            "runtime.bind",
             "setup.other-signin",
-            "setup.daemon-name",
+            "agent.render-main",
             "setup.alta-plan",
             "setup.alta-apply",
             "setup.alta-check",
@@ -1833,6 +1888,7 @@
             "app.open",
             "channel.connect",
             "channel.pair-approve",
+            "transcription.connect",
             "connector.connect",
             "automation.run",
             "prefs.set",
@@ -1885,6 +1941,15 @@
           "$ref": "#/$defs/when",
           "description": "Only when a value is one of a list."
         },
+        "host": {
+          "enum": [
+            "local",
+            "hosted",
+            "hosted-free",
+            "hosted-paid"
+          ],
+          "description": "Where it exists: `local`, `hosted`, `hosted-free` or `hosted-paid`; elsewhere it counts as done for `requires`."
+        },
         "resources": {
           "$ref": "#/$defs/resources",
           "description": "What it needs of the machine."
@@ -1897,6 +1962,12 @@
             "none"
           ],
           "description": "How it is undone: `auto`, `command`, `archive` or `none`."
+        },
+        "repair": {
+          "enum": [
+            "ask"
+          ],
+          "description": "`ask`: what this part installed is always repaired after a yes, whatever the machine's policy. Absent: the machine's policy."
         },
         "proof": {
           "type": "array",
@@ -1926,6 +1997,10 @@
           "pattern": "^[a-z][a-z0-9-]{0,31}$",
           "description": "The proof id."
         },
+        "title": {
+          "$ref": "#/$defs/text2",
+          "description": "What it proves, in words (absent: the standard sentence of its check type), in English and French: { \"en\": …, \"fr\": … }."
+        },
         "check": {
           "$ref": "#/$defs/check",
           "description": "A cheap read-only check."
@@ -1952,6 +2027,11 @@
             "pattern": "^[a-z][a-z0-9-]{0,31}$"
           },
           "description": "The repairs that may be tried, in order."
+        },
+        "part": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$",
+          "description": "The part of this chart the proof watches: a failure offers that part's step. Absent: the machine's policy applies."
         }
       },
       "required": [
