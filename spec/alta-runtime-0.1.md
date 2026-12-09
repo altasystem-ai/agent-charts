@@ -14,7 +14,7 @@ and is announced in the changelog.
 
 A **runtime** is the program that keeps agents alive on the machine: it holds their workspaces, runs their schedules,
 talks on their channels and enforces their tools. An Agent Chart ([alta-chart-0.1](alta-chart-0.1.md)) never names
-one. It says what it needs (agents, automations, a channel, a browser), and the **adapter** of the runtime the player
+one. It says what it needs (agents, automations, a channel, a browser), and the **adapter** of the runtime the owner
 chose turns that into the runtime's own commands. Today there is one adapter, `openclaw`. Every other adapter plugs in
 the same way, with no change to any chart.
 
@@ -103,7 +103,7 @@ that fires an automation, a file the adapter keeps in step); `none`, it cannot.
 | `runtime` | `>=2026.11.0` |
 | `local` | `true` (the Gateway runs on the machine) |
 | `capabilities` | every one `native` |
-| `provides` | mind `claude`, `codex`, `local`; channel `telegram`, `world`; browser: the providers of the browser need |
+| `provides` | mind `claude`, `codex`, `local`; channel `telegram`, `inbox`; browser: the providers of the browser need |
 | `repairs` | `service.restart`, `runtime.recover`, `channel.reconnect`, `signin.refresh`, `automation.rerun` |
 | `tools` | one OpenClaw tool per unit (`fs.read` → `read`, `shell.run` → `exec`, `runtime.admin` → `gateway`, `openclaw`…); MCP `{server}__{tool}` |
 | `settings` | `talk.provider`, `talk.speechLocale`, `update.channel`, `update.checkOnStart` |
@@ -189,7 +189,7 @@ RenderInput {
   automations?: { key, title: Text, when: { cron, tz? } | { every }, text, optional }[]
                                                 its automations, created off; `text` the message, render marks replaced,
                                                 trimmed, 4000 characters at most; a daily HH:MM is a cron in the owner's
-                                                zone. One the game does not create (no schedule: a runtime's own block,
+                                                zone. One the engine does not create (no schedule: a runtime's own block,
                                                 §7) is not in the list
 }
 ```
@@ -225,8 +225,9 @@ as before.
 
 A chart never says where it runs. A **target** is a machine a release is installed on, named by an id (`^[a-z][a-z0-9-]{0,31}$`);
 `local` is this machine, and today the only one. This machine's own name, the one a document about it carries, is
-`target = "…"` in `~/.config/alta/system.toml`: the installer writes `m-` and six random lower-case letters or digits
-once, on the owner's machine and in a hosted world alike; the owner may rename it, the installer never rewrites it. It
+`target = "…"` in `~/.config/alta/system.toml`: the server writes it on first start when absent (`m-` and six random
+lower-case letters or digits), on the owner's machine and in a hosted world alike, with or without an install; the
+owner may rename it, and a value that is there, valid or not, is never rewritten. It
 is never a serial number, a user name or `local`, which stays the word for "this machine" in a verb's context
 (`server/lib/target.mjs`). The format is written so that one release can later span several
 targets (a cluster), with no change to a chart:
@@ -354,7 +355,7 @@ needs: { runtime: { accept?: string[], prefer?: string[], why?: Text, reuse?: "a
 
 `accept` and `prefer` name runtime ids of the registry (`chart.runtime`; another key, or the need on a chart without an
 agent, is `chart.need-runtime`). There is one runtime per target: the
-player's runtime is reused like their mind (alta-chart §4a, rule 4), and the consent step says it in one line: "Morning
+owner's runtime is reused like their mind (alta-chart §4a, rule 4), and the consent step says it in one line: "Morning
 brief will run on OpenClaw" / « Point du matin tournera sur OpenClaw ».
 
 `bindRuntime(chart, world, host?, registry = RUNTIMES, bindings?)` (pure, `core/runtimes/select.ts`; `world` is

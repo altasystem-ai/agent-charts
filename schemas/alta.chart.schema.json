@@ -34,11 +34,9 @@
         "skill",
         "system",
         "runtime",
-        "quest-pack",
-        "universe",
-        "cosmetic"
+        "content"
       ],
-      "description": "What it installs: agent, team, module, package, skill, system, runtime, quest-pack, universe, cosmetic."
+      "description": "What it installs: agent, team, module, package, skill, system, runtime, content."
     },
     "status": {
       "enum": [
@@ -104,7 +102,7 @@
         "local-first",
         "cloud"
       ],
-      "description": "What it needs of the network at run time: local, local-first, cloud. local: works with the network off; local-first: works offline, some extras go online; cloud: needs the services listed. Absent: not declared. Never on a data chart."
+      "description": "What it needs of the network at run time: local, local-first, cloud. local: works with the network off; local-first: works offline, some extras go online; cloud: needs the services listed. Absent: not declared. Never on a content chart."
     },
     "external": {
       "type": "object",
@@ -284,14 +282,13 @@
           "home",
           "work",
           "developer",
-          "system",
-          "game"
+          "system"
         ]
       },
       "minItems": 1,
       "maxItems": 3,
       "uniqueItems": true,
-      "description": "Where it is listed, 1 to 3 of: assistant, writing, research, media, home, work, developer, system, game."
+      "description": "Where it is listed, 1 to 3 of: assistant, writing, research, media, home, work, developer, system."
     },
     "icon": {
       "type": "string",
@@ -361,13 +358,6 @@
             "additionalProperties": false
           },
           "description": "Other charts, each with a version range."
-        },
-        "skills": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Quest skills of the game the player must have."
         }
       },
       "additionalProperties": false,
@@ -421,7 +411,7 @@
             },
             "reuse": {
               "const": "ask",
-              "description": "`ask`: the player confirms the runtime of the world."
+              "description": "`ask`: the owner confirms the runtime of the world."
             }
           },
           "additionalProperties": false,
@@ -431,7 +421,7 @@
       "additionalProperties": {
         "$ref": "#/$defs/need"
       },
-      "description": "What it needs (a mind, a channel, a browser), by id; the kind comes from the id (`mind`, `channel`, `browser`, `<kind>-<name>`). `runtime` narrows the runtime it runs on."
+      "description": "What it needs (a mind, a channel, a browser, embeddings), by id; the kind comes from the id (`mind`, `channel`, `browser`, `embeddings`, `<kind>-<name>`). `runtime` narrows the runtime it runs on."
     },
     "values": {
       "type": "object",
@@ -612,21 +602,16 @@
       },
       "description": "How some failures can be fixed; each may be allowed by the owner."
     },
-    "spawn": {
+    "extensions": {
       "type": "object",
-      "description": "What appears on the map once it is installed."
-    },
-    "branch": {
-      "type": "object",
-      "description": "Quests it brings (a quest-pack chart)."
-    },
-    "universe": {
-      "type": "object",
-      "description": "The universe pack it carries (a universe chart)."
-    },
-    "scene": {
-      "type": "object",
-      "description": "The scene played when it is installed."
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]{0,31}(\\.[a-z][a-z0-9-]{0,31}){1,3}$"
+      },
+      "maxProperties": 8,
+      "additionalProperties": {
+        "type": "object"
+      },
+      "description": "Data for apps, by app id (dotted lower-case words such as `example.notes`), 8 at most, each a JSON object of 128 KB at most: read by the app that knows it, never run, never widening what the chart does. A reader that does not know one leaves it out."
     },
     "review": {
       "type": "object",
@@ -672,11 +657,7 @@
       "if": {
         "properties": {
           "kind": {
-            "enum": [
-              "quest-pack",
-              "universe",
-              "cosmetic"
-            ]
+            "const": "content"
           }
         },
         "required": [
@@ -685,7 +666,7 @@
       },
       "then": {
         "required": [
-          "package"
+          "extensions"
         ]
       }
     },
@@ -772,7 +753,7 @@
               "pattern": "^\\d+(\\.\\d+)?(Ki|Mi|Gi|Ti|Pi|k|K|M|G|T|P)?$"
             }
           ],
-          "description": "Free space on the volume of the player's home, a quantity like `\"20Gi\"`."
+          "description": "Free space on the volume of the owner's home, a quantity like `\"20Gi\"`."
         },
         "gpu": {
           "const": true,
@@ -792,7 +773,7 @@
       },
       "additionalProperties": false,
       "minProperties": 1,
-      "description": "What it needs of the machine, written like Kubernetes resources, any subset: `cpu` (cores), `memory` and `disk` (quantities such as `\"16Gi\"`), `gpu`, `arch`. Where the machine has less, the player reads what is missing."
+      "description": "What it needs of the machine, written like Kubernetes resources, any subset: `cpu` (cores), `memory` and `disk` (quantities such as `\"16Gi\"`), `gpu`, `arch`. Where the machine has less, the owner reads what is missing."
     },
     "support": {
       "type": "object",
@@ -864,7 +845,7 @@
           "additionalProperties": {
             "$ref": "#/$defs/text"
           },
-          "description": "A short note for the player, per system (only for the systems it supports), e.g. what is limited there."
+          "description": "A short note for the owner, per system (only for the systems it supports), e.g. what is limited there."
         }
       },
       "required": [
@@ -890,7 +871,7 @@
         "en",
         "fr"
       ],
-      "description": "A text in English and French."
+      "description": "A text in English and French. It addresses nobody: no tu or vous in French, no you or your in English when an impersonal form exists (chart.texts-address)."
     },
     "check": {
       "type": "object",
@@ -961,24 +942,26 @@
                   "codex",
                   "local",
                   "telegram",
-                  "world",
+                  "inbox",
                   "agent-chrome",
                   "vm-chromium",
-                  "owner-chrome"
+                  "owner-chrome",
+                  "ollama",
+                  "openai",
+                  "voyage"
                 ]
               },
               "minItems": 1,
-              "description": "The providers for which it holds (claude, codex, local, telegram, world, agent-chrome, vm-chromium, owner-chrome)."
+              "description": "The providers for which it holds (claude, codex, local, telegram, inbox, agent-chrome, vm-chromium, owner-chrome, ollama, openai, voyage). Absent: whenever the need is bound, to any provider."
             }
           },
           "required": [
-            "need",
-            "is"
+            "need"
           ],
           "additionalProperties": false
         }
       ],
-      "description": "A condition on one value, or on the provider a need is bound to: the item exists only when it is one of `is`."
+      "description": "A condition on one value, or on the provider a need is bound to: the item exists only when it is one of `is` (a need without `is`: when it is bound to any provider)."
     },
     "need": {
       "anyOf": [
@@ -996,9 +979,10 @@
               "enum": [
                 "mind",
                 "channel",
-                "browser"
+                "browser",
+                "embeddings"
               ],
-              "description": "The kind (mind, channel, browser). Only when the id does not say it: \"mind\", \"channel\", \"browser\" and \"<kind>-<name>\" do."
+              "description": "The kind (mind, channel, browser, embeddings). Only when the id does not say it: \"mind\", \"channel\", \"browser\", \"embeddings\" and \"<kind>-<name>\" do."
             },
             "why": {
               "$ref": "#/$defs/text2",
@@ -1012,14 +996,17 @@
                   "codex",
                   "local",
                   "telegram",
-                  "world",
+                  "inbox",
                   "agent-chrome",
                   "vm-chromium",
-                  "owner-chrome"
+                  "owner-chrome",
+                  "ollama",
+                  "openai",
+                  "voyage"
                 ]
               },
               "minItems": 1,
-              "description": "The providers allowed (absent: all of its kind): claude, codex, local, telegram, world, agent-chrome, vm-chromium, owner-chrome."
+              "description": "The providers allowed (absent: all of its kind): claude, codex, local, telegram, inbox, agent-chrome, vm-chromium, owner-chrome, ollama, openai, voyage."
             },
             "model": {
               "type": "string",
@@ -1054,21 +1041,40 @@
                   "codex",
                   "local",
                   "telegram",
-                  "world",
+                  "inbox",
                   "agent-chrome",
                   "vm-chromium",
-                  "owner-chrome"
+                  "owner-chrome",
+                  "ollama",
+                  "openai",
+                  "voyage"
                 ]
               },
               "minItems": 1,
-              "description": "The recommendation order when the player must choose."
+              "description": "The recommendation order when the owner must choose."
+            },
+            "default": {
+              "enum": [
+                "claude",
+                "codex",
+                "local",
+                "telegram",
+                "inbox",
+                "agent-chrome",
+                "vm-chromium",
+                "owner-chrome",
+                "ollama",
+                "openai",
+                "voyage"
+              ],
+              "description": "A candidate bound with no question when the owner has no default of the kind (a provider of its kind, inside `accept`; never with `model`). `prefer` recommends (asked, preselected); `default` decides (bound, shown with \"change\")."
             },
             "reuse": {
               "enum": [
                 "owner",
                 "ask"
               ],
-              "description": "`ask`: always ask the player. Absent: reuse the player's own choice."
+              "description": "`ask`: always ask the owner. Absent: reuse the owner's own choice."
             },
             "optional": {
               "type": "boolean",
@@ -1089,7 +1095,7 @@
           "additionalProperties": false
         }
       ],
-      "description": "Something the chart needs (a mind, a channel, a browser), bound by the player to a provider. `{}` or `true`: any provider of its kind, the player's own choice."
+      "description": "Something the chart needs (a mind, a channel, a browser, embeddings), bound by the owner to a provider. `{}` or `true`: any provider of its kind, the owner's own choice."
     },
     "chartSource": {
       "type": "object",
@@ -1177,7 +1183,7 @@
         "from": {
           "type": "string",
           "pattern": "^(answers|owner)\\.[a-z_]+$",
-          "description": "Prefilled from the owner's answers or profile: `answers.<key>` or `owner.<key>` (`owner.mind`, `owner.channel`: the player's default provider)."
+          "description": "Prefilled from the owner's answers or profile: `answers.<key>` or `owner.<key>` (`owner.mind`, `owner.channel`: the owner's default provider)."
         },
         "min": {
           "type": "number",
@@ -1864,7 +1870,6 @@
         "do": {
           "enum": [
             "agent.message",
-            "item.data",
             "workflow.install",
             "automation.enable",
             "automation.disable",
@@ -1888,6 +1893,7 @@
             "app.open",
             "channel.connect",
             "channel.pair-approve",
+            "alert.connect",
             "transcription.connect",
             "connector.connect",
             "automation.run",
